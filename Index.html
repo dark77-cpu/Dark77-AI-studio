@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark77 AI Studio</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b0b12;
+color:white;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+padding:15px;
+background:#111;
+}
+
+.logo{color:#b066ff;font-weight:bold}
+
+.container{
+max-width:600px;
+margin:auto;
+padding:20px;
+}
+
+input,textarea{
+width:100%;
+margin-top:10px;
+padding:12px;
+background:#151520;
+border:none;
+border-radius:10px;
+color:white;
+}
+
+button{
+width:100%;
+margin-top:12px;
+padding:12px;
+background:linear-gradient(45deg,#7b00ff,#c300ff);
+border:none;
+border-radius:10px;
+color:white;
+font-weight:bold;
+}
+
+.card{
+background:#141420;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+}
+
+.hidden{display:none}
+.switch{
+margin-top:10px;
+color:#aaa;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🎬 DARK77 AI STUDIO</div>
+<div>Credits: <span id="credit">0</span></div>
+</header>
+
+<div class="container">
+
+<!-- REGISTER -->
+<div id="registerBox">
+<h3>Daftar Akun</h3>
+<input id="regUser" placeholder="Username">
+<input id="regPass" type="password" placeholder="Password">
+<button onclick="register()">Daftar</button>
+<div class="switch" onclick="showLogin()">Sudah punya akun? Login</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox" class="hidden">
+<h3>Login</h3>
+<input id="logUser" placeholder="Username">
+<input id="logPass" type="password" placeholder="Password">
+<button onclick="login()">Masuk</button>
+<div class="switch" onclick="showRegister()">Belum punya akun? Daftar</div>
+</div>
+
+<!-- STUDIO -->
+<div id="studio" class="hidden">
+
+<h3>Generate AI Video</h3>
+<textarea id="prompt" placeholder="Describe your cinematic video..."></textarea>
+
+<button onclick="generate()">Generate</button>
+
+<h3>History</h3>
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function showLogin(){
+loginBox.classList.remove("hidden");
+registerBox.classList.add("hidden");
+}
+
+function showRegister(){
+loginBox.classList.add("hidden");
+registerBox.classList.remove("hidden");
+}
+
+function register(){
+let u=regUser.value;
+let p=regPass.value;
+
+if(!u||!p) return alert("Isi semua");
+
+let users=JSON.parse(localStorage.getItem("users")||"{}");
+
+if(users[u]){
+alert("Username sudah ada");
+return;
+}
+
+users[u]={password:p,credits:5,history:[]};
+
+localStorage.setItem("users",JSON.stringify(users));
+
+alert("Akun berhasil dibuat!");
+showLogin();
+}
+
+function login(){
+let u=logUser.value;
+let p=logPass.value;
+
+let users=JSON.parse(localStorage.getItem("users")||"{}");
+
+if(!users[u]||users[u].password!==p){
+alert("Login gagal");
+return;
+}
+
+localStorage.setItem("activeUser",u);
+loadStudio();
+}
+
+function loadStudio(){
+registerBox.classList.add("hidden");
+loginBox.classList.add("hidden");
+studio.classList.remove("hidden");
+
+let users=JSON.parse(localStorage.getItem("users"));
+let user=localStorage.getItem("activeUser");
+
+credit.innerText=users[user].credits;
+
+renderHistory();
+}
+
+function generate(){
+let users=JSON.parse(localStorage.getItem("users"));
+let user=localStorage.getItem("activeUser");
+
+if(users[user].credits<=0){
+alert("Credit habis");
+return;
+}
+
+let prompt=document.getElementById("prompt").value;
+if(!prompt) return alert("Isi prompt");
+
+users[user].credits--;
+users[user].history.unshift(prompt);
+
+localStorage.setItem("users",JSON.stringify(users));
+
+credit.innerText=users[user].credits;
+
+renderHistory();
+}
+
+function renderHistory(){
+let users=JSON.parse(localStorage.getItem("users"));
+let user=localStorage.getItem("activeUser");
+
+history.innerHTML="";
+
+users[user].history.forEach(h=>{
+history.innerHTML+=`<div class="card">${h}</div>`;
+});
+}
+
+if(localStorage.getItem("activeUser")){
+loadStudio();
+}
+
+</script>
+
+</body>
+</html>
